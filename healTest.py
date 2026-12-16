@@ -1,46 +1,43 @@
-
-import sys
-import numpy as np
 import healpy as hp
+import numpy as np
+import matplotlib.pyplot as plt
 
-print("=" * 45)
-print("PYTHON ENVIRONMENT TEST")
-print("=" * 45)
-
-# 1. Check Python version
-print("\nPython version:")
-print(sys.version)
-
-# 2. Check interpreter location
-print("\nPython executable:")
-print(sys.executable)
-
-# 3. Check NumPy
-print("\nNumPy version:")
-print(np.__version__)
-
-# 4. Check healpy
-print("\nHealpy version:")
-print(hp.__version__)
-
-# 5. Generate a HEALPix map
-nside = 8
+nside = 32
 npix = hp.nside2npix(nside)
 
-sky_map = np.zeros(npix)
-sky_map[100] = 1.0
+# Pixel coordinates
+theta, phi = hp.pix2ang(nside, np.arange(npix))
 
-print("\nHEALPix test:")
-print("NSIDE:", nside)
-print("Number of pixels:", npix)
-print("Pixel 100 value:", sky_map[100])
+source = np.zeros(np.shape(theta))
+source[(np.abs(theta)<np.pi/2) &(theta>np.pi/2-0.05) & (phi==0.)]=1
 
-# 6. Convert pixel number to sky coordinates
-theta, phi = hp.pix2ang(nside, 100)
+class Vector3:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
 
-print("\nPixel coordinates:")
-print("Theta (degrees):", np.degrees(theta))
-print("Phi (degrees):", np.degrees(phi))
+n = Vector3(np.sin(theta)*np.cos(phi),
+            np.sin(theta)*np.sin(phi),
+            np.cos(theta))
+n_stack = np.stack([n.x, n.y, n.z], axis=-1)
+f=375
+freqs = np.logspace(0,3, 100)
+#u1=np.array([-0.22389266154, 0.79983062746, 0.55690487831])
+#v1=np.array([-0.91397805644, 0.02609403989, -0.40492342125])
+x1=np.array([-2161414.92636, -3834695.17889, 4600350.22664])
+#u2=np.array([-0.95457412153, -0.14158077340, -0.26218911324])
+#v2=np.array([0.29774156894, -0.48791033647, -0.82054461286])
+x2=np.array([-74276.04238, -5496283.71971, 3224257.01744])
+c = 299792458.0
+ORF1=np.exp(1j*np.pi*2*f*(np.dot(n_stack,x1)-np.dot(n_stack,x2))/c)
+F1 = np.einsum("...i,...j",np.conjugate(ORF1), ORF1)
+dirty_map1 = np.einsum("ij, j", F1, source)
+hp.mollview(np.real(dirty_map1))
+plt.show()
 
-print("\nSUCCESS: healpy is working!")
-print("=" * 45)
+ORF2=np.zeros(np.shape(theta), dtype=complex)
+for f in freqs:
+    ORF2 += np.exp(1j*np.pi*2*f*(np.dot(n_stack,x1)-np.dot(n_stack,x2))/c)
+F2 = np.einsum("...i,...j",np.conjugate(ORF2), ORF2)
+dirty_map2 = np.einsum("ij, j", F2, source)
+hp.mollview(np.real(dirty_map2))
+plt.show()

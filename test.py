@@ -16,7 +16,7 @@ ones = np.ones((500, 500))
 
 class Vector3:
     def __init__(self, x, y, z):
-        self.x, self.y, self.z = x, y, z   # each (360, 181) array
+        self.x, self.y, self.z = x, y, z
 
 n = Vector3(np.sin(np.pi/2-theta)*np.cos(phi),
             np.sin(np.pi/2-theta)*np.sin(phi),
@@ -123,9 +123,6 @@ R_strain_L = np.sqrt(R_strain_plus_L ** 2 + R_strain_cross_L ** 2)
 R_strain_T_0 = (R_strain_plus_H*np.conjugate(R_strain_plus_L)+R_strain_cross_H*np.conjugate(R_strain_cross_L))/2
 R_strain_T=R_strain_T_0*np.exp(1j*np.pi*2*freq*(np.dot(n_stack,x1)-np.dot(n_stack,x2))/c)
 
-# Source - https://stackoverflow.com/a/46069458
-# Posted by ImportanceOfBeingErnest
-# Retrieved 2026-11-18, License - CC BY-SA 3.0
 N=500
 lon = np.linspace(-np.pi, np.pi,500)
 lat = np.linspace(-np.pi/2, np.pi/2,500)
