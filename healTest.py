@@ -1,6 +1,7 @@
 import healpy as hp
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.ndimage import rotate
 
 nside = 32
 npix = hp.nside2npix(nside)
@@ -32,6 +33,23 @@ ORF1=np.exp(1j*np.pi*2*f*(np.dot(n_stack,x1)-np.dot(n_stack,x2))/c)
 F1 = np.einsum("...i,...j",np.conjugate(ORF1), ORF1)
 dirty_map1 = np.einsum("ij, j", F1, source)
 hp.mollview(np.real(dirty_map1))
+plt.show()
+total_time=60*60*24
+nr_of_steps=24*12
+step_size=total_time/nr_of_steps
+OM=2*np.pi/total_time
+ORF3=np.zeros(np.shape(theta), dtype=complex)
+x1_copy =np.ndarray.copy(x1)
+x2_copy =np.ndarray.copy(x2)
+for i in range(nr_of_steps):
+    ORF3=ORF3+np.exp(1j*np.pi*2*f*(np.dot(n_stack,x1_copy)-np.dot(n_stack,x2_copy))/c)
+    x1_copy= [x1_copy[0]*np.cos(OM*step_size)+x1_copy[1]*np.sin(OM*step_size),
+              -x1_copy[0]*np.sin(OM*step_size)+x1_copy[1]*np.cos(OM*step_size),x1_copy[2]]
+    x2_copy= [x2_copy[0]*np.cos(OM*step_size)+x2_copy[1]*np.sin(OM*step_size),
+              -x2_copy[0]*np.sin(OM*step_size)+x2_copy[1]*np.cos(OM*step_size),x2_copy[2]]
+F3 = np.einsum("...i,...j",np.conjugate(ORF3), ORF3)
+dirty_map3 = np.einsum("ij, j", F3, source)
+hp.mollview(np.real(dirty_map3))
 plt.show()
 
 ORF2=np.zeros(np.shape(theta), dtype=complex)
